@@ -4,8 +4,14 @@ import { JwtAuthGuard } from 'src/auth/jwt-aith-guards';
 import { RoleGuard } from 'src/common/guard/role.guard';
 import { Roles } from 'src/common/guard/role.decorator';
 import { Role } from 'src/common/role.enum';
-import { ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
-
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+@ApiTags('Instructor Dashboard')
+@ApiBearerAuth()
 @Controller('instructor')
 export class DashboardController {
   constructor(private dashboardService: DashboardService) {}
@@ -13,7 +19,6 @@ export class DashboardController {
   @Get('dashboard')
   @UseGuards(JwtAuthGuard, RoleGuard)
   @Roles(Role.INSTRUCTOR)
-  @ApiBearerAuth()
   @ApiOperation({
     summary: 'Get instructor dashboard',
     description:

@@ -56,7 +56,6 @@ export class LessonService {
     }
   }
 
-  //fetch all lessons
   async getAllLesson(courseId: string): Promise<IResponse> {
     try {
       this.logger.log('trying to fetch lessons for course');

@@ -13,7 +13,16 @@ import { DashboardController } from './dashboard/dashboard.controller';
 import { DashboardModule } from './dashboard/dashboard.module';
 
 @Module({
-  imports: [PrismaModule, UserModule, AuthModule, CoursesModule, LessonModule, EnrollmentModule, ProgressModule, DashboardModule],
+  imports: [
+    PrismaModule,
+    UserModule,
+    AuthModule,
+    CoursesModule,
+    LessonModule,
+    EnrollmentModule,
+    ProgressModule,
+    DashboardModule,
+  ],
   controllers: [AppController, DashboardController],
   providers: [AppService, DashboardService],
 })

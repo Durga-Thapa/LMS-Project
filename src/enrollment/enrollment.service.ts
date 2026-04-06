@@ -32,7 +32,6 @@ export class EnrollmentService {
         throw new NotFoundException('Course not Found ');
       }
 
-      //prevent duplicate enrollment
       const existing = await this.prisma.enrollment.findUnique({
         where: { userId_courseId: { userId: studentId, courseId } },
       });
@@ -51,10 +50,7 @@ export class EnrollmentService {
         data: enrollment,
       };
     } catch (error) {
-      this.logger.error(
-        `Failed to enroll student ${studentId} in course ${courseId}`,
-        error,
-      );
+      this.logger.error(`Failed to enroll student in course`, error);
       if (error instanceof Error) {
         throw error;
       }
@@ -64,7 +60,6 @@ export class EnrollmentService {
     }
   }
 
-  //get enroll courses
   async getUserCourses(
     userId: string,
     user: { id: string; role: 'STUDENT' },
@@ -73,7 +68,6 @@ export class EnrollmentService {
       if (user.role !== 'STUDENT') {
         throw new ForbiddenException('Only Student can fetch courses');
       }
-      this.logger.log(`Fetching courses for student ${userId}`);
 
       const enrollments = await this.prisma.enrollment.findMany({
         where: { userId },
@@ -81,11 +75,7 @@ export class EnrollmentService {
         orderBy: { enrolledAt: 'asc' },
       });
 
-      const courses = enrollments
-        .map((e) => e.course)
-        .filter((course) => course != null);
-
-      this.logger.log(`Fetched courses for student.`);
+      const courses = enrollments.map((e) => e.course);
 
       return {
         statusCode: 200,
@@ -94,6 +84,9 @@ export class EnrollmentService {
       };
     } catch (error) {
       this.logger.error(`Error fetching courses for student `, error);
+      if (error instanceof Error) {
+        throw error;
+      }
       throw new InternalServerErrorException(
         'Something went wrong while fetching user courses',
       );

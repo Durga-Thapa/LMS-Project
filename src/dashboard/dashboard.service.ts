@@ -36,17 +36,15 @@ export class DashboardService {
         };
       }
 
-      const uniqueStudents = await this.prisma.enrollment.findMany({
+      const students = await this.prisma.enrollment.findMany({
         where: {
           courseId: { in: courseIds },
-          userId: { not: user.id }, // exclude instructor
+          userId: { not: user.id },
         },
         select: { userId: true },
       });
 
-      const studentIds = Array.from(
-        new Set(uniqueStudents.map((s) => s.userId)),
-      );
+      const studentIds = Array.from(new Set(students.map((s) => s.userId)));
       const totalStudents = studentIds.length;
 
       const topCourseData = await this.prisma.enrollment.groupBy({

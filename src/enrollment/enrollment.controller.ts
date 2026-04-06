@@ -24,7 +24,6 @@ export class EnrollmentController {
     return this.enrollmentService.enroll(studentId, courseId, req.user);
   }
 
-  // get all enrollements courses
   @Get('my-courses')
   @UseGuards(JwtAuthGuard, RoleGuard)
   @Roles(Role.STUDENT)

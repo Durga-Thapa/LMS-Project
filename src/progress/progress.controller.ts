@@ -9,8 +9,10 @@ import {
   ApiOperation,
   ApiParam,
   ApiResponse,
+  ApiTags,
 } from '@nestjs/swagger';
 
+@ApiTags('Progress')
 @Controller('progress')
 export class ProgressController {
   constructor(private readonly progressService: ProgressService) {}
@@ -19,21 +21,10 @@ export class ProgressController {
   @UseGuards(JwtAuthGuard, RoleGuard)
   @Roles(Role.STUDENT)
   @ApiBearerAuth()
-  @ApiOperation({
-    summary: 'Mark a lesson as completed',
-    description:
-      'Allows a student to mark a lesson as completed. The lessonId must be valid and belong to a course the student is enrolled in.',
-  })
-  @ApiParam({
-    name: 'lessonId',
-    description: 'ID of the lesson to complete',
-    type: String,
-  })
-  @ApiResponse({
-    status: 200,
-    description: 'Lesson marked as completed successfully',
-  })
-  @ApiResponse({ status: 403, description: 'Forbidden. User is not a student' })
+  @ApiOperation({ summary: 'Mark lesson as completed' })
+  @ApiParam({ name: 'lessonId', type: String })
+  @ApiResponse({ status: 200, description: 'Lesson completed' })
+  @ApiResponse({ status: 403, description: 'Forbidden' })
   completeProgress(
     @Param('lessonId') lessonId: string,
     @Req() req: Request & { user: { id: string; role: 'STUDENT' } },
@@ -45,21 +36,14 @@ export class ProgressController {
     );
   }
 
-  @ApiBearerAuth()
-  @ApiOperation({
-    summary: 'Get course progress for a student',
-    description:
-      'Returns the progress of the student for a specific course including completed lessons and percentage completion.',
-  })
-  @ApiParam({ name: 'courseId', description: 'ID of the course', type: String })
-  @ApiResponse({
-    status: 200,
-    description: 'Returns progress details of the course',
-  })
-  @ApiResponse({ status: 403, description: 'Forbidden. User is not a student' })
   @Get('courses/:courseId/progress')
   @UseGuards(JwtAuthGuard, RoleGuard)
   @Roles(Role.STUDENT)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get course progress' })
+  @ApiParam({ name: 'courseId', type: String })
+  @ApiResponse({ status: 200, description: 'Course progress fetched' })
+  @ApiResponse({ status: 403, description: 'Forbidden' })
   getProgress(
     @Param('courseId') courseId: string,
     @Req() req: Request & { user: { id: string; role: 'STUDENT' } },

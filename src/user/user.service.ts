@@ -19,7 +19,7 @@ export class UserService {
 
   async continueLearning(userId: string): Promise<NextLesson[]> {
     try {
-      this.logger.log(`Fetching continue learning for user ${userId}`);
+      this.logger.log(`Fetching continue learning for user`);
 
       const enrollments = await this.prisma.enrollment.findMany({
         where: { userId },
