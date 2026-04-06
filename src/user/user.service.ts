@@ -21,7 +21,6 @@ export class UserService {
     try {
       this.logger.log(`Fetching continue learning for user ${userId}`);
 
-      //  Get enrolled courses with lessons
       const enrollments = await this.prisma.enrollment.findMany({
         where: { userId },
         include: {
@@ -43,7 +42,6 @@ export class UserService {
 
       const result: NextLesson[] = [];
 
-      // 3. Find the next uncompleted lesson for each course
       for (const enrollment of enrollments) {
         const course = enrollment.course;
         if (!course?.lessons || course.lessons.length === 0) continue;
@@ -77,13 +75,10 @@ export class UserService {
         }
       }
 
-      this.logger.log(`Continue learning fetched for user ${userId}`);
+      this.logger.log(`Continue learning fetched for user`);
       return result;
     } catch (error) {
-      this.logger.error(
-        `Failed to fetch continue learning for user ${userId}`,
-        error,
-      );
+      this.logger.error(`Failed to fetch continue learning for user `, error);
       throw new InternalServerErrorException(
         'Failed to fetch continue learning',
       );

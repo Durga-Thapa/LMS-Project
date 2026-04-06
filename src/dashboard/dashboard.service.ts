@@ -15,10 +15,10 @@ export class DashboardService {
     try {
       if (user.role !== 'INSTRUCTOR') {
         throw new ForbiddenException(
-          'Only Instructor can allow to fetch dashboard',
+          'Only Instructors can fetch the dashboard',
         );
       }
-      // Get instructor courses
+
       const courses = await this.prisma.course.findMany({
         where: { instructorId: user.id },
         select: { id: true, title: true },
@@ -27,7 +27,6 @@ export class DashboardService {
       const courseIds = courses.map((c) => c.id);
       const totalCourses = courses.length;
 
-      // If no courses, return default
       if (courseIds.length === 0) {
         return {
           totalCourses: 0,
@@ -37,16 +36,19 @@ export class DashboardService {
         };
       }
 
-      // Total students (unique)
-      const enrollments = await this.prisma.enrollment.findMany({
-        where: { courseId: { in: courseIds } },
+      const uniqueStudents = await this.prisma.enrollment.findMany({
+        where: {
+          courseId: { in: courseIds },
+          userId: { not: user.id }, // exclude instructor
+        },
         select: { userId: true },
-        distinct: ['userId'],
       });
 
-      const totalStudents = enrollments.length;
+      const studentIds = Array.from(
+        new Set(uniqueStudents.map((s) => s.userId)),
+      );
+      const totalStudents = studentIds.length;
 
-      // Top course (most enrollments)
       const topCourseData = await this.prisma.enrollment.groupBy({
         by: ['courseId'],
         where: { courseId: { in: courseIds } },
@@ -56,17 +58,14 @@ export class DashboardService {
       });
 
       let topCourse: string | null = null;
-
       if (topCourseData.length > 0) {
         const course = await this.prisma.course.findUnique({
           where: { id: topCourseData[0].courseId },
           select: { title: true },
         });
-
         topCourse = course?.title || null;
       }
 
-      // Progress
       const lessons = await this.prisma.lesson.findMany({
         where: { courseId: { in: courseIds } },
         select: { id: true },
@@ -82,16 +81,11 @@ export class DashboardService {
       });
 
       const total = await this.prisma.progress.count({
-        where: {
-          lessonId: { in: lessonIds },
-        },
+        where: { lessonId: { in: lessonIds } },
       });
 
-      let averageCompletionRate = 0;
-
-      if (total > 0) {
-        averageCompletionRate = Math.round((completed / total) * 100);
-      }
+      const averageCompletionRate =
+        total > 0 ? Math.round((completed / total) * 100) : 0;
 
       return {
         totalCourses,
@@ -100,7 +94,7 @@ export class DashboardService {
         averageCompletionRate,
       };
     } catch (error) {
-      this.logger.log('failed to featch instructor Dashbpard');
+      this.logger.error('Failed to fetch instructor dashboard', error);
       if (error instanceof Error) {
         throw error;
       }

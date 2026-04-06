@@ -8,7 +8,7 @@ export class CreateLessonDto {
   })
   @IsString()
   @IsNotEmpty()
-  title: string;
+  title!: string;
 
   @ApiProperty({
     description: 'Content of the lesson',
@@ -18,7 +18,7 @@ export class CreateLessonDto {
   @IsString()
   @MinLength(3)
   @IsNotEmpty()
-  content: string;
+  content!: string;
 
   @ApiProperty({
     description: 'Order of the lesson within the course',
@@ -27,5 +27,5 @@ export class CreateLessonDto {
   })
   @IsInt()
   @Min(1)
-  order: number;
+  order!: number;
 }

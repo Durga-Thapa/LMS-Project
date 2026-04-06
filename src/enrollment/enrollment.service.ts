@@ -81,14 +81,11 @@ export class EnrollmentService {
         orderBy: { enrolledAt: 'asc' },
       });
 
-      // Filter out enrollments where the course might have been deleted
       const courses = enrollments
         .map((e) => e.course)
         .filter((course) => course != null);
 
-      this.logger.log(
-        `Fetched ${courses.length} courses for student ${userId}`,
-      );
+      this.logger.log(`Fetched courses for student.`);
 
       return {
         statusCode: 200,
@@ -96,7 +93,7 @@ export class EnrollmentService {
         data: courses,
       };
     } catch (error) {
-      this.logger.error(`Error fetching courses for student ${userId}`, error);
+      this.logger.error(`Error fetching courses for student `, error);
       throw new InternalServerErrorException(
         'Something went wrong while fetching user courses',
       );
